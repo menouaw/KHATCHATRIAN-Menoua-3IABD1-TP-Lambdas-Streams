@@ -4,26 +4,42 @@ import models.Trip;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
+import java.util.stream.Collectors;
 
 public class Partie4 {
+    private final ToDoubleFunction<Trip> priceMapper = Trip::price;
+    private final Function<Trip, String> cityMapper = Trip::city;
+
+    private final Predicate<Trip> expensiveTrip = trip -> trip.price() > 30;
+    private final Predicate<Trip> wellRatedTrip = trip -> trip.rating() > 4;
+    private final Predicate<Trip> premiumTrip = expensiveTrip.and(wellRatedTrip);
 
     public double totalRevenueSequential(List<Trip> trips) {
-        // stream()
-        return 0;
+        return trips.stream()
+                .mapToDouble(priceMapper)
+                .sum();
     }
 
     public double totalRevenueParallel(List<Trip> trips) {
-        // parallelStream()
-        return 0;
+        return trips.parallelStream()
+                .mapToDouble(priceMapper)
+                .sum();
     }
 
     public Map<String, Long> countByCityParallel(List<Trip> trips) {
-        // coder ici
-        return Map.of();
+        return trips.parallelStream()
+                .collect(Collectors.groupingByConcurrent(
+                        cityMapper,
+                        Collectors.counting()
+                ));
     }
 
     public List<Trip> premiumTripsParallel(List<Trip> trips) {
-        // prix > 30 et rating > 4
-        return List.of();
+        return trips.parallelStream()
+                .filter(premiumTrip)
+                .toList();
     }
 }
